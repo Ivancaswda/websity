@@ -21,9 +21,11 @@ import {
 } from "@/components/ui/popover"
 import { useAuth } from "@/context/useAuth"
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect"
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog"
 
 const formSchema = z.object({
     value: z.string().min(1, { message: 'value is required' }).max(10000, { message: 'Value is too long' }),
+    apiKey: z.string().min(1, { message: 'API Key is required' }),
 })
 
 const Hero = () => {
@@ -31,12 +33,13 @@ const Hero = () => {
     const [isPending, setIsPending] = useState(false)
     const [userInput, setUserInput] = useState('')
     const [showNoCredits, setShowNoCredits] = useState(false)
+    const [isApiKeyDialogOpen, setIsApiKeyDialogOpen] = useState(false)
     const { user } = useAuth()
     const router = useRouter()
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
-        defaultValues: { value: "" },
+        defaultValues: { value: "", apiKey: "" },
     })
 
     const onSelect = (value: string) => {
@@ -44,9 +47,29 @@ const Hero = () => {
         form.setValue('value', value)
     }
 
+    const updateApiKeyInProject = async (apiKey: string) => {
+        try {
+            await axios.put('/api/projects', { apiKey })  // API запрос для обновления API key
+            toast.success("API Key обновлен!")
+        } catch (error) {
+            toast.error("Не удалось обновить API Key")
+            console.error(error)
+        }
+    }
+
     const createNewProject = async () => {
         if (!userInput.trim()) {
             toast.error("Введите или выберите запрос")
+            return
+        }
+        if (!user) {
+            router.replace('/sign-up')
+            return
+        }
+        const apiKey = form.getValues("apiKey")
+        // Если API ключ не установлен, запрашиваем его у пользователя
+        if (!apiKey) {
+            setIsApiKeyDialogOpen(true)
             return
         }
 
@@ -63,7 +86,7 @@ const Hero = () => {
             const frameId = generateRandomFrameNumber()
             const messages = [{ role: 'user', content: userInput }]
 
-            await axios.post('/api/projects', { projectId, frameId, messages })
+            await axios.post('/api/projects', { projectId, frameId, messages, userInput, apiKey })
             toast.success('Проект создан!')
             router.push(`/playground/${projectId}?frameId=${frameId}`)
         } catch (error: any) {
@@ -88,7 +111,6 @@ const Hero = () => {
                     duration={0.4}
                     highlightWord="Websity"
                 />
-
                 <motion.p
                     className="text-lg md:text-xl text-muted-foreground mt-4"
                     initial={{ opacity: 0, y: 10 }}
@@ -198,6 +220,48 @@ const Hero = () => {
                     </section>
                 </Form>
             </div>
+
+            {/* Dialog for API Key */}
+            <Dialog open={isApiKeyDialogOpen} onOpenChange={setIsApiKeyDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button hidden>Open Dialog</Button>
+                </DialogTrigger>
+
+                <DialogContent>
+                    <DialogTitle>Введите ваш Gemini API Key</DialogTitle>
+                    <DialogDescription>
+                        Для создания проекта, вам необходимо ввести свой <strong>Gemini API Key</strong>. Чтобы получить его, посетите:
+                        <a href="https://gemini.example.com" target="_blank" className="text-blue-500"> https://ai.google.dev</a>.
+                    </DialogDescription>
+                    <Form {...form}>
+                        <FormField
+                            name="apiKey"
+                            render={() => (
+                                <TextareaAutosize
+                                    value={form.getValues("apiKey")}
+                                    onChange={(e) => form.setValue('apiKey', e.target.value)}
+                                    className="resize-none border p-2 w-full"
+                                    placeholder="Введите API Key"
+                                />
+                            )}
+                        />
+                        <DialogFooter>
+                            <Button
+                                onClick={() => {
+                                    const apiKey = form.getValues("apiKey")
+                                    updateApiKeyInProject(apiKey)
+                                    setIsApiKeyDialogOpen(false)
+                                }}
+                            >
+                                Сохранить API Key
+                            </Button>
+                            <DialogClose asChild>
+                                <Button variant="outline">Закрыть</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </Form>
+                </DialogContent>
+            </Dialog>
         </section>
     )
 }

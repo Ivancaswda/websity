@@ -108,7 +108,7 @@ const generateAIImage = async () => {
             setPreview(data.url);
             toast.success("Изображение сгенерировано!");
         } else {
-            toast.error(data.error || "Не удалось сгенерировать изображение");
+            toast.error(data.error == 'Failed to fetch image from Unsplash' ? 'Не удалось найти такое изображение в unsplash, попробуйте поменять промпт' : 'Не удалось сгенерировать изображение');
         }
     } catch (err) {
         console.error(err);
@@ -139,7 +139,7 @@ if (!selectedEl) {
 }
 
 return (
-    <div className='w-96 shadow p-4 space-y-4 bg-white rounded-xl'>
+    <div className='w-96 overflow-y-auto shadow p-4 space-y-4 bg-white rounded-xl'>
         <div className="flex justify-between items-center">
             <h2 className='flex gap-2 items-center font-bold'>
                 <ImageIcon /> Настройки изображения

@@ -24,10 +24,10 @@ const ViewCodeBlock = ({children, code}) => {
             <DialogTrigger>
                 {children}
             </DialogTrigger>
-            <DialogContent className='min-w-7xl max-h-[600px] overflow-auto'>
+            <DialogContent className=' w-[100%] lg:min-w-4xl max-h-[600px] overflow-auto'>
                 <DialogTitle >
                     <div className='flex items-center gap-4'>
-                        Code
+                        Source Code
                         <Button onClick={handleCopy}>
                             <CopyIcon/>
                         </Button>

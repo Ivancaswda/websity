@@ -33,7 +33,8 @@ export async function GET(req: NextRequest) {
             results.push({
                 projectId: project.projectId ?? '',
                 frameId: frame?.frameId ?? '',
-                chats: chats.filter((c) => c.frameId === frame.frameId)
+                chats: chats.filter((c) => c.frameId === frame.frameId),
+                userInput: project.userInput ?? ''
             });
         }
     }

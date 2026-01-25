@@ -1,5 +1,6 @@
 import React from 'react'
 import Image from "next/image";
+import {PhoneCallIcon} from "lucide-react";
 
 const Footer = () => {
     return (
@@ -32,7 +33,7 @@ const Footer = () => {
                         <ul className="space-y-2 text-white/80">
                             <li><a href="/" className="hover:text-white">Главная</a></li>
                             <li><a href="/pricing" className="hover:text-white">Цены</a></li>
-                            <li><a href="/playground" className="hover:text-white">Песочница</a></li>
+                            <li><a href="/profile" className="hover:text-white">Ващ профиль</a></li>
                             <li><a href="/about" className="hover:text-white">О проекте</a></li>
                         </ul>
                     </div>
@@ -41,10 +42,16 @@ const Footer = () => {
                     <div>
                         <h3 className="text-lg font-semibold mb-3">Поддержка</h3>
                         <ul className="space-y-2 text-white/80">
-                            <li><a href="/faq" className="hover:text-white">FAQ</a></li>
-                            <li><a href="/contact" className="hover:text-white">Контакты</a></li>
+                            <li><a href="#faq" className="hover:text-white">FAQ</a></li>
+                            <li><a href="#contact" className="hover:text-white">Контакты</a></li>
                             <li><a href="/policy" className="hover:text-white">Политика конфиденциальности</a></li>
+                            <li><a href="/terms" className="hover:text-white">Условия использования</a></li>
+
                         </ul>
+                        <div className='flex items-center gap-4 text-white/80 mt-4 '>
+                            <PhoneCallIcon/>
+                            <p className='font-semibold'>+7-955-245-44-61</p>
+                        </div>
                     </div>
 
 
@@ -52,7 +59,7 @@ const Footer = () => {
                 </div>
 
                 <div className="border-t border-white/20 mt-8 pt-6 text-center text-sm text-white/70">
-                    © 2025 Websity. Все права защищены.
+                    © 2026 Websity. Все права защищены.
                 </div>
             </div>
         </footer>

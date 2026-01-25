@@ -7,14 +7,16 @@ import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/useAuth'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
-import {ArrowLeft, Loader2Icon} from 'lucide-react'
+import {ArrowLeft, Loader2Icon, MoreVertical, Trash2Icon} from 'lucide-react'
 import { toast } from 'sonner'
 import {useRouter} from "next/navigation";
 import Footer from "@/app/_components/Footer";
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 
 type ProjectStat = {
     projectId: string
     frameId: string
+    userInput: string
     chats: {
         id: number
         chatMessage: any
@@ -61,7 +63,38 @@ const ProfilePage = () => {
             router.push('/sign-up')
         }
     }, [user, loading]);
+    useEffect(() => {
+        user && getProjectList()
+    }, [user]);
 
+    const getProjectList = async () => {
+        try {
+            setDataLoading(true)
+            const result = await axios.get('/api/get-all-projects')
+            console.log(result.data)
+            setData(result.data)
+        }catch (error) {
+            setDataLoading(false)
+            toast.error('Не удалось найти проекты')
+        }
+        setDataLoading(false)
+
+    }
+    const handleDelete = async (projectId) => {
+        try {
+            setDataLoading(true)
+            const {data} =await axios.delete(`/api/projects?projectId=${projectId}`)
+            if (data.success) {
+                await   getProjectList()
+                toast.success('проект успешно удален')
+                setDataLoading(false)
+            }
+        } catch (error) {
+            setDataLoading(false)
+            console.log(error)
+            toast.error('Не удалось удалить проект')
+        }
+    }
     if (dataLoading)
         return (
             <div className="flex  justify-center items-center h-screen w-screen">
@@ -69,13 +102,15 @@ const ProfilePage = () => {
             </div>
         )
 
+    console.log(data)
+
     return (
         <>
             <div className="max-w-5xl mx-auto py-16 px-6 space-y-8">
 
                 <Card className="shadow-lg border border-border/40">
-                    <CardHeader className="flex flex-row items-center gap-4">
-                        <ArrowLeft className='hover:bg-gray-100 rounded-full ' onClick={() => router.replace('/workspace')}/>
+                    <CardHeader className="flex flex-col items-start  sm:flex-row sm:items-center gap-4">
+                        <ArrowLeft  className='hover:bg-gray-500 rounded-full min-w-[20px] min-h-[20px] ' onClick={() => router.replace('/workspace')}/>
                         <Avatar className="w-[40px] h-[40px]">
                             <AvatarImage src={user?.avatarUrl } />
                             <AvatarFallback className="bg-primary text-white text-xl">
@@ -123,22 +158,56 @@ const ProfilePage = () => {
                                 <div key={index}>
                                     <div className="flex justify-between items-center">
                                         <div>
-                                            <p className="font-medium">Проект ID: {project.projectId}</p>
+                                            <p className="font-medium">Первый Промпт проекта: {project?.userInput.slice(0,35)}...</p>
                                             <p className="text-sm text-muted-foreground">Фреймов: {project.chats.length}</p>
                                         </div>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => (window.location.href = `/playground/${project.projectId}?frameId=${project.frameId}`)}
-                                        >
-                                            Открыть
-                                        </Button>
+                                        <div className='flex items-center gap-4'>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => (window.location.href = `/playground/${project.projectId}?frameId=${project.frameId}`)}
+                                            >
+                                                Открыть
+                                            </Button>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        onClick={(e) => {
+                                                            e.preventDefault()
+                                                            e.stopPropagation()
+                                                        }}
+                                                    >
+                                                        <MoreVertical />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+
+                                                <DropdownMenuContent>
+
+
+                                                    <DropdownMenuItem
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            handleDelete(project.projectId)
+                                                        }}
+                                                    >
+                                                        <Trash2Icon className="mr-2" />
+                                                        Удалить
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </div>
+
                                     </div>
                                     {index < data.length - 1 && <Separator className="my-2" />}
+
                                 </div>
                             ))
                         )}
                     </CardContent>
+
+
+
                 </Card>
 
             </div>

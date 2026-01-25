@@ -76,9 +76,13 @@ const WebPageTools = ({selectedScreenSize, setSelectedScreenSize, generatedCode}
             // подрезать пробелы
             .trim();
 
+        console.log(clean)
+
         const final = HTML_CODE.replace('{code}', clean);
         setFinalCode(final);
     }, [generatedCode]);
+    console.log('finalCode===')
+    console.log(finalCode)
 
     const viewInNewTab = () => {
         if (!generatedCode) return;

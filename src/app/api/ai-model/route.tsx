@@ -6,11 +6,11 @@ import db from "@/config/db";
 import { frameTable } from "@/config/schema";
 import { eq } from "drizzle-orm";
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY!;
+
 
 export async function POST(req: NextRequest) {
     try {
-        const { messages, frameId } = await req.json();
+        const { messages, frameId, apiKey } = await req.json();
         const user = await getServerUser();
 
         if (!user) {
@@ -24,7 +24,6 @@ export async function POST(req: NextRequest) {
             );
         }
 
-
         let designCode = "";
         if (frameId) {
             const frame = await db
@@ -34,7 +33,6 @@ export async function POST(req: NextRequest) {
                 .limit(1);
             if (frame?.[0]?.designCode) designCode = frame[0].designCode;
         }
-
 
         const conversation = messages
             .map((m: any) => `${m.role.toUpperCase()}: ${m.content}`)
@@ -56,14 +54,26 @@ ${conversation}
 `;
 
         // 🧠 Отправляем в Gemini
-        const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+        const genAI = new GoogleGenerativeAI(apiKey);
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
         const result = await model.generateContent(fullPrompt);
         const text = result.response.text();
 
+
+        console.log('text===')
+        console.log(text)
         return NextResponse.json({ content: text });
-    } catch (err: any) {
-        console.error("❌ Ошибка в /api/ai-model:", err);
-        return NextResponse.json({ error: err?.message || "Server error" }, { status: 500 });
+    } catch (error: any) {
+        console.error("❌ Gemini error:", error)
+
+        const message =
+            error?.message?.includes("User location is not supported")
+                ? "REGION_NOT_SUPPORTED"
+                : "AI_GENERATION_FAILED"
+
+        return NextResponse.json(
+            { error: message },
+            { status: 400 }
+        )
     }
 }

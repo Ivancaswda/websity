@@ -69,7 +69,7 @@ const WebsiteDesign = ({ generatedCode }: Props) => {
     const [selectedScreenSize, setSelectedScreenSize] = useState<"mobile" | "web">("web");
     const [selectedElement, setSelectedElement] = useState(null)
     const {onSaveData, setOnSaveData} = useOnSaveData();
-
+    console.log(generatedCode)
     useEffect(() => {
         onSaveData && onSaveCode()
     }, [onSaveData]);
@@ -174,18 +174,49 @@ const WebsiteDesign = ({ generatedCode }: Props) => {
     }, []);
 
     useEffect(() => {
-        if (!iframeRef.current) return;
+        if (!iframeRef.current || !generatedCode) return;
 
-        const doc  = iframeRef.current.contentDocument;
+        const iframe = iframeRef.current;
+        const doc = iframe.contentWindow?.document;
         if (!doc) return;
-        const root = doc.getElementById('root');
-        if (root) {
-            root.innerHTML = generatedCode?.replaceAll("```html", '').replaceAll("```", "").replace('html', '') ?? ''
+
+        const cleanedCode = generatedCode
+            .replaceAll("```html", "")
+            .replaceAll("```", "")
+            .trim();
+
+        // 🧠 если это ПОЛНЫЙ HTML
+        if (
+            cleanedCode.startsWith("<!DOCTYPE html") ||
+            cleanedCode.startsWith("<html")
+        ) {
+            doc.open();
+            doc.write(cleanedCode);
+            doc.close();
+            return;
         }
 
+        // 🧠 если это ФРАГМЕНТ
+        const root = doc.getElementById("root");
+        if (!root) return;
+
+        root.innerHTML = cleanedCode;
     }, [generatedCode]);
-
-
+    console.log('iframeRef===')
+    console.log(iframeRef)
+    const buildHtml = (code: string) => `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  ${code}
+</body>
+</html>
+`
     return (
         <div className='w-full flex gap-2'>
 
@@ -196,6 +227,7 @@ const WebsiteDesign = ({ generatedCode }: Props) => {
                     title="AI Website Preview"
                     className={`${selectedScreenSize === "web" ? "w-full" : "w-130"} h-full bg-white`}
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                    srcDoc={buildHtml(generatedCode)}
                 />
                 <WebPageTools
                     generatedCode={generatedCode}

@@ -14,6 +14,7 @@ import {
     DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { LogOutIcon, UserIcon } from 'lucide-react'
+import {ModeToggle} from "@/app/_components/ModeToggle";
 
 const Navbar = () => {
     const { user, logout } = useAuth()
@@ -29,7 +30,7 @@ const Navbar = () => {
                 </Link>
 
                 {/* --- NAVIGATION --- */}
-                <div className="hidden md:flex items-center gap-6">
+                <div className="hidden sm:flex items-center gap-6">
                     <Link href="/workspace" className="text-sm text-muted-foreground hover:text-foreground transition">
                         Рабочая панель
                     </Link>
@@ -42,7 +43,9 @@ const Navbar = () => {
                 </div>
 
 
-                <div className="flex items-center gap-2">
+
+                <div className="flex items-center gap-4">
+                    <ModeToggle/>
                     {user ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -69,6 +72,26 @@ const Navbar = () => {
                                         <UserIcon size={16} /> Профиль
                                     </Link>
                                 </DropdownMenuItem>
+                                <DropdownMenuSeparator/>
+                                <div className='sm:hidden'>
+                                    <DropdownMenuItem>
+                                        <Link href="/workspace" className="text-sm text-muted-foreground hover:text-foreground transition">
+                                            Рабочая панель
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <Link href="/profile" className="text-sm text-muted-foreground hover:text-foreground transition">
+                                            Профиль
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition">
+                                            Цены
+                                        </Link>
+                                    </DropdownMenuItem>
+
+
+                                </div>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                     onClick={() => logout()}

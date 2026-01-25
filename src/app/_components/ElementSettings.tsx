@@ -79,7 +79,7 @@ const ElementSettings = ({ selectedEl, clearSelection }: Props) => {
     if (!selectedEl) {
         return (
             <div className="w-96 shadow p-4">
-                <p className="text-sm text-gray-500 italic">
+                <p className="text-sm  italic">
                     Выберите элемент на странице, чтобы редактировать.
                 </p>
             </div>
@@ -87,7 +87,7 @@ const ElementSettings = ({ selectedEl, clearSelection }: Props) => {
     }
 
     return (
-        <div className="w-96 shadow p-4 flex flex-col gap-3 bg-white rounded-xl">
+        <div className="w-96 overflow-y-auto h-[96vh] shadow p-4 flex flex-col gap-3  rounded-xl">
             <div className="flex justify-between items-center">
                 <h2 className="flex gap-2 items-center font-bold text-lg">
                     Настройки <Settings2Icon />
@@ -206,7 +206,7 @@ const ElementSettings = ({ selectedEl, clearSelection }: Props) => {
                     tailwindClasses.map((cls) => (
                         <span
                             key={cls}
-                            className="flex items-center gap-1 bg-gray-100 border border-gray-300 px-2 py-1 rounded-full text-sm"
+                            className="flex items-center gap-1  border border-gray-300 px-2 py-1 rounded-full text-sm"
                         >
               {cls}
                             <button

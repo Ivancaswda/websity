@@ -18,7 +18,7 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "@/components/ui/empty"
-import {ArrowUpRightIcon, LogOutIcon, UserIcon} from "lucide-react";
+import {ArrowUpRightIcon, EditIcon, LogOutIcon, MoreVertical, Trash2Icon, UserIcon} from "lucide-react";
 import {FaCrow, FaCrown, FaFolder} from "react-icons/fa";
 import {useAuth} from "@/context/useAuth";
 import {Progress} from "@/components/ui/progress";
@@ -64,13 +64,30 @@ const WorkspaceSidebar = () => {
         setSkeletonLoading(false)
 
     }
+    const handleDelete = async (projectId) => {
+        try {
+            setSkeletonLoading(true)
+            const {data} =await axios.delete(`/api/projects?projectId=${projectId}`)
+            if (data.success) {
+                await   getProjectList()
+                toast.success('проект успешно удален')
+                setSkeletonLoading(false)
+
+            }
+
+        } catch (error) {
+            setSkeletonLoading(false)
+            console.log(error)
+            toast.error('Не удалось удалить проект')
+        }
+    }
 
     return (
         <Sidebar >
             <SidebarHeader className='px-5 py-2' >
 
                 <div className='flex items-center gap-2 mb-4'>
-                    <Link href='/workspace' >
+                    <Link href='/' >
                         <Image src='/logo.png' alt='websity' className='rounded-lg' width={52} height={45}/>
                     </Link>
                 </div>
@@ -109,11 +126,41 @@ const WorkspaceSidebar = () => {
                             <Link
                                 key={item.projectId || index}
                                 href={`/playground/${item.projectId}?frameId=${item.frameId}`}
-                                className='my-2 hover:bg-gray-100  transition-all p-2 rounded-lg cursor-pointer block'
+                                className='my-2 hover:bg-gray-100 flex items-center justify-between  transition-all p-2 rounded-lg cursor-pointer block'
                             >
-                                <h2 className='line-clamp-1  '>
+                                <h2 className='line-clamp-1 text-sm  '>
                                     {item?.chats?.[0]?.chatMessages?.[0]?.content || 'Без названия'}
                                 </h2>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            variant="ghost"
+                                            onClick={(e) => {
+                                                e.preventDefault()
+                                                e.stopPropagation()
+                                            }}
+                                        >
+                                            <MoreVertical />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+
+                                    <DropdownMenuContent>
+
+
+                                        <DropdownMenuItem
+                                            onClick={(e) => {
+                                                e.stopPropagation()
+                                                handleDelete(item.projectId)
+                                            }}
+                                        >
+                                            <Trash2Icon className="mr-2" />
+                                            Удалить
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+
+
+
                             </Link>
                         ))
                     )}

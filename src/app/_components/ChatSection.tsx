@@ -1,5 +1,5 @@
 'use client'
-import React, {useRef, useState} from 'react'
+import React, {useEffect, useRef, useState} from 'react'
 import { Messages } from "@/app/playground/[projectId]/page"
 import {
     Empty,
@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/empty"
 import { FaMessage } from "react-icons/fa6"
 import { Button } from "@/components/ui/button"
-import { ArrowUp, RefreshCcwIcon } from "lucide-react"
+import {ArrowUp, Loader2Icon, MoreVertical, RefreshCcwIcon} from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useAuth } from "@/context/useAuth"
@@ -19,6 +19,9 @@ import { useRouter } from "next/navigation"
 import axios from "axios";
 import {toast} from "sonner";
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
+import {FaSave} from "react-icons/fa";
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
+import {useTheme} from "next-themes";
 
 type Props = {
     chatMessages: Messages[],
@@ -26,13 +29,26 @@ type Props = {
     loading: boolean
 }
 
-const ChatSection = ({ chatMessages, onSend, loading }: Props) => {
+const ChatSection = ({ chatMessages, onSend, loading, onToggleChat, isChatOpen }: Props) => {
     const [input, setInput] = useState<string>("")
     const [showNoCredits, setShowNoCredits] = useState(false)
+    const {theme}  = useTheme()
     const { user } = useAuth()
     const router = useRouter()
     const chatRef = useRef(null)
+    useEffect(() => {
+        if (!chatRef.current) return
+
+        chatRef.current.scrollTo({
+            top: chatRef.current.scrollHeight,
+            behavior: "smooth",
+        })
+    }, [chatMessages, loading])
+
+    console.log('loading===')
+    console.log(loading)
     const handleSend =  async () => {
+
         const trimmed = input.trim()
         if (!trimmed) return
 
@@ -47,8 +63,9 @@ const ChatSection = ({ chatMessages, onSend, loading }: Props) => {
     }
 
     return (
-        <div className="w-96 shadow h-[92vh] flex flex-col border-r bg-background">
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className="w-96 shadow h-[91vh] flex flex-col border-r bg-background">
+
+            <div  ref={chatRef} className="flex-1 overflow-y-auto p-4 space-y-3">
                 {!chatMessages || chatMessages.length === 0 ? (
                     <Empty className="from-muted/50 to-background h-full bg-gradient-to-b from-30%">
                         <EmptyHeader>
@@ -74,7 +91,7 @@ const ChatSection = ({ chatMessages, onSend, loading }: Props) => {
                             className={`flex gap-2  ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                         >
                             {msg.role === 'assistant' && <Avatar>
-                                <AvatarImage src='/ai.png'/>
+                                <AvatarImage src='/logo.png'/>
                                 <AvatarFallback className='bg-white border text-primary '>
                                     AI
                                 </AvatarFallback>
@@ -84,13 +101,13 @@ const ChatSection = ({ chatMessages, onSend, loading }: Props) => {
                                     "p-2 rounded-lg max-w-[80%] whitespace-pre-wrap break-words",
                                     msg.role === "user"
                                         ? "bg-primary text-white"
-                                        : "bg-muted text-black"
+                                        : `bg-muted ${theme === 'light' ? 'text-black' : ''} `
                                 )}
                             >
 
-                                {typeof msg.content === "string"
-                                    ? msg.content
-                                    : JSON.stringify(msg.content)}
+
+                                {msg.role === 'assistant' ? msg.content && "Ваш код был успешно сгенерирован! ✅" :
+                                msg.content}
                             </div>
                             {msg.role === 'user' &&  <Avatar>
                                 <AvatarImage src={user?.avatarUrl}/>

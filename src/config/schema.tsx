@@ -14,7 +14,9 @@ export const projectTable = pgTable('projects', {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     projectId: varchar(),
     createdBy: varchar().references(() => usersTable.email),
-    createdOn: timestamp().defaultNow()
+    createdOn: timestamp().defaultNow(),
+    userInput: varchar(),
+    apiKey: varchar()
 })
 
 

@@ -15,51 +15,61 @@ const creditOptions = [
 
 export default function PricingPage() {
     return (
-        <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-20 px-4">
-            <div className="max-w-5xl mx-auto text-center mb-16">
-                <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
-                    Выберите свой <span className="text-primary">план</span>
-                </h1>
-                <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-                    Покупайте звезды для создания сайтов с помощью Websity.
-                    Больше звезд — выгоднее!
-                </p>
-            </div>
+        <div className="relative min-h-screen w-full overflow-hidden ">
+            <div className="absolute z-20  h-[500px] w-[500px] bg-primary blur-[140px] rounded-full -top-40 -left-40" />
+            <div className="absolute z-20 h-[400px] w-[400px] bg-primary blur-[140px] rounded-full top-20 right-[-200px]" />
+            <div className="absolute z-20 h-[500px] w-[500px] bg-primary blur-[140px] rounded-full bottom-[-200px] left-1/3" />
+            <div className="absolute z-20 h-[400px] w-[400px] bg-primary blur-[140px] rounded-full top-[300px] left-1/2" />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
-                {creditOptions.map((plan, i) => (
-                    <motion.div
-                        key={plan.credits}
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        whileHover={{ scale: 1.05 }}
-                    >
-                        <Card className="border-2 border-transparent hover:border-primary transition-all duration-300 shadow-md hover:shadow-xl rounded-2xl">
-                            <CardHeader className="text-center">
-                                <CardTitle className="text-xl font-semibold flex items-center justify-center gap-2 text-gray-900">
-                                    <Stars className="text-primary" /> {plan.credits} звезд
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="flex flex-col items-center gap-2">
-                                <p className="text-4xl font-bold text-gray-900">{plan.price} Руб</p>
-                                <p className="text-gray-500 text-sm">
-                                    {plan.credits * 10} генераций контента
-                                </p>
-                                <Button
-                                    onClick={plan.redirect}
-                                >
-                                    Купить
-                                </Button>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                ))}
-            </div>
+            <div className="min-h-screen relative w-full overflow-hidden  py-20 px-4">
 
-            <div className="mt-20 text-center text-gray-500 text-sm">
-                * 1 кредит = 10 генераций контента. Кредиты не сгорают.
+
+                <div className="max-w-5xl mx-auto text-center mb-16">
+                    <h1 className="text-4xl md:text-5xl font-bold mb-4 ">
+                        Выберите свой <span className="text-primary">план</span>
+                    </h1>
+                    <p className="text-gray-500 text-lg max-w-2xl mx-auto">
+                        Покупайте звезды для создания сайтов с помощью Websity.
+                        Больше звезд — выгоднее!
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
+                    {creditOptions.map((plan, i) => (
+                        <motion.div
+                            key={plan.credits}
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: i * 0.1 }}
+                            whileHover={{ scale: 1.05 }}
+                        >
+                            <Card className="border-2 border-transparent hover:border-primary transition-all duration-300 shadow-md hover:shadow-xl rounded-2xl">
+                                <CardHeader className="text-center">
+                                    <CardTitle className="text-xl font-semibold flex items-center justify-center gap-2 ">
+                                        <Stars className="text-primary" /> {plan.credits} звезд
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="flex flex-col items-center gap-2">
+                                    <p className="text-4xl font-bold ">{plan.price} Руб</p>
+                                    <p className="text-gray-500 text-sm">
+                                        {plan.credits } генераций контента
+                                    </p>
+                                    <Button
+                                        onClick={plan.redirect}
+                                    >
+                                        Купить
+                                    </Button>
+                                </CardContent>
+                            </Card>
+                        </motion.div>
+                    ))}
+                </div>
+
+                <div className="mt-20 text-center text-gray-500 text-sm">
+                    * 1 кредит = 10 генераций контента. Кредиты не сгорают.
+                </div>
             </div>
         </div>
+
     );
 }
