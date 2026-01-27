@@ -18,8 +18,7 @@ export default function PricingPage() {
         <div className="relative min-h-screen w-full overflow-hidden ">
             <div className="absolute z-20  h-[500px] w-[500px] bg-primary blur-[140px] rounded-full -top-40 -left-40" />
             <div className="absolute z-20 h-[400px] w-[400px] bg-primary blur-[140px] rounded-full top-20 right-[-200px]" />
-            <div className="absolute z-20 h-[500px] w-[500px] bg-primary blur-[140px] rounded-full bottom-[-200px] left-1/3" />
-            <div className="absolute z-20 h-[400px] w-[400px] bg-primary blur-[140px] rounded-full top-[300px] left-1/2" />
+
 
             <div className="min-h-screen relative w-full overflow-hidden  py-20 px-4">
 
